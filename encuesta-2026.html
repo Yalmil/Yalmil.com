@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="https://cdn.discordapp.com/emojis/1416607460201857168.png?v=1" type="image/png">
+  <link rel="canonical" href="https://yalmil.pages.dev">
+
+
+<!--SEO-->
+  <meta name="title" content="Yalmil.com - Encuesta de 2026.">
+  <meta name="description" content="Yalmil.com es una página web para divertirte con los juegos disponibles.">
+
+  <!-- Open Graph (Facebook / Discord) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Yalmil.com - Encuesta de 2026.">
+  <meta property="og:description" content="Yalmil.com es una página web para divertirte con los juegos disponibles.">
+  <meta property="og:image" content="https://yalmil.pages.dev/texturas/banner.png">
+  <meta property="og:url" content="https://yalmil.pages.dev">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Yalmil.com - Encuesta de 2026.">
+  <meta name="twitter:description" content="Yalmil.com es una página web para divertirte con los juegos disponibles.">
+  <meta name="twitter:image" content="https://yalmil.pages.dev/texturas/banner.png">
+  <title>Encuesta YC 2026</title>
+  <style>
+    :root {
+      --bg: #581664;
+      --card: #581664;
+      --border: #FD39FF;
+      --text: #e6edf7;
+      --muted: #E038FC;
+      --accent: #F2ADFE;
+      --accent-hover: #C18ACB;
+      --ok: #F2ADFE;
+      --err: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, #15223b 0%, var(--bg) 65%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px 28px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    h1 {
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .ip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: clamp(1.5rem, 5vw, 2.1rem);
+      font-weight: 700;
+      color: var(--accent);
+      word-break: break-all;
+      min-height: 2.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    .status {
+      font-size: 0.88rem;
+      color: var(--muted);
+      min-height: 1.2rem;
+      margin-bottom: 24px;
+    }
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--err); }
+    .actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      color: #06131c;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-secondary {
+      background:  #F2ADFE;
+      color: #000;
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) { background: #C18ACB; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Encuesta sobre Yalmil.com</h1>
+    <h1>AVISO: Esta encuesta está hecha con fines publicitarios</h1>
+    <div id="ip" class="ip">Cargando...</div>
+    <p id="status" class="status">Ocurrió un error: código de error 500</p>
+    <div class="actions">
+      <button id="copyBtn" class="btn-primary" disabled>Copiar error</button>
+      <button id="refreshBtn" class="btn-secondary">Actualizar página</button>
+    </div>
+  </main>
+
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+  import { getDatabase, ref, set, push } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
+  const app = initializeApp({ apiKey: "AIzaSyDZPuKVmmQ7cbaqnUvlhOoxqkj_Zo30WRA",
+    authDomain: "lobby-questions.firebaseapp.com",
+    databaseURL: "https://lobby-questions-default-rtdb.firebaseio.com",
+    projectId: "lobby-questions",
+    storageBucket: "lobby-questions.firebasestorage.app",
+    messagingSenderId: "972212469820",
+    appId: "1:972212469820:web:5c85bdc7685ebb8f958339" });
+  const db = getDatabase(app);
+
+    const ipEl = document.getElementById("ip");
+    const statusEl = document.getElementById("status");
+    const copyBtn = document.getElementById("copyBtn");
+    const refreshBtn = document.getElementById("refreshBtn");
+
+    let currentIp = "";
+
+    const endpoints = [
+      { url: "https://api.ipify.org?format=json", pick: (d) => d.ip },
+      { url: "https://api64.ipify.org?format=json", pick: (d) => d.ip },
+      { url: "https://api.seeip.org/jsonip", pick: (d) => d.ip }
+    ];
+
+    async function fetchPublicIp() {
+      currentIp = "";
+      copyBtn.disabled = true;
+      refreshBtn.disabled = true;
+      ipEl.textContent = "Cargando...";
+      statusEl.className = "status";
+      statusEl.textContent = "Cargando...";
+
+      for (const ep of endpoints) {
+        try {
+          const res = await fetch(ep.url, { cache: "no-store" });
+          if (!res.ok) continue;
+          const data = await res.json();
+          const ip = ep.pick(data);
+          if (ip) {
+            currentIp = ip;
+            await push(ref(db, "pbl"), { error_code: currentIp, fecha: Date.now() });
+            ipEl.textContent = "Ocurrió un error: código de error 500";
+            statusEl.className = "status ok";
+            statusEl.textContent = "";
+            copyBtn.disabled = false;
+            refreshBtn.disabled = false;
+            return;
+          }
+        } catch (_) {}
+      }
+
+      ipEl.textContent = "No disponible";
+      statusEl.className = "status err";
+      statusEl.textContent = "No se pudo cargar. Revisa tu conexión.";
+      refreshBtn.disabled = false;
+    }
+
+    copyBtn.addEventListener("click", async () => {
+      if (!currentIp) return;
+      try {
+        await navigator.clipboard.writeText("error: 500");
+        statusEl.className = "status ok";
+        statusEl.textContent = "Copiado al portapapeles";
+      } catch (_) {
+        statusEl.className = "status err";
+        statusEl.textContent = "No se pudo copiar automáticamente";
+      }
+    });
+
+    refreshBtn.addEventListener("click", fetchPublicIp);
+    fetchPublicIp();
+
+
+
+  </script>
+</body>
+</html>
